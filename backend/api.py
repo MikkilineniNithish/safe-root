@@ -678,16 +678,48 @@ def ensure_route_matches_endpoints(
 # ============================================================
 
 def get_nearest_road_point(point):
-    """Snap a candidate (latitude, longitude) to GraphHopper's car network."""
-    latitude, longitude = point
+    """
+    Prepare a point for GraphHopper routing.
+
+    The hosted GraphHopper Directions API (graphhopper.com/api/1/route)
+    does not expose the self-hosted /nearest endpoint. Its /route endpoint
+    performs road snapping internally for each supplied point.
+
+    For the hosted API, return the validated input coordinate and let
+    get_route() perform the snap. Keep the /nearest call only for a
+    self-hosted GraphHopper instance where that endpoint is available.
+    """
+    try:
+        latitude, longitude = map(float, point)
+    except (TypeError, ValueError):
+        print("Invalid road-snap coordinate:", point)
+        return None
+
+    if not (
+        math.isfinite(latitude)
+        and math.isfinite(longitude)
+        and -90 <= latitude <= 90
+        and -180 <= longitude <= 180
+    ):
+        print("Road-snap coordinate is outside valid latitude/longitude ranges:", point)
+        return None
+
+    # Hosted GraphHopper Directions API: /route snaps points internally.
+    # Calling /nearest here causes:
+    # "Cannot handle request towards /nearest with unknown profile=car".
+    if "graphhopper.com" in GRAPHOPPER_URL.lower():
+        print(
+            "Hosted GraphHopper detected; skipping unsupported /nearest. "
+            f"The /route API will snap ({latitude}, {longitude}) to the road network."
+        )
+        return (latitude, longitude)
+
+    # Self-hosted GraphHopper: retain the existing /nearest behavior.
     nearest_url = GRAPHOPPER_URL.rsplit("/", 1)[0] + "/nearest"
     params = [
         ("profile", "car"),
         ("point", f"{latitude},{longitude}"),
     ]
-
-    if "graphhopper.com" in GRAPHOPPER_URL and GRAPHHOPPER_API_KEY:
-        params.append(("key", GRAPHHOPPER_API_KEY))
 
     try:
         response = requests.get(nearest_url, params=params, timeout=20)
@@ -1892,11 +1924,14 @@ def generate_routes(
         source[0],
         source[1]
     )
-    print(
-        "Source road snap:",
-        source,
-        f"(geocoded point is {source_snap_gap:.3f} km away)"
-    )
+    if "graphhopper.com" in GRAPHOPPER_URL.lower():
+        print("Source coordinate passed to hosted GraphHopper for internal road snapping:", source)
+    else:
+        print(
+            "Source road snap:",
+            source,
+            f"(geocoded point is {source_snap_gap:.3f} km away)"
+        )
 
     # ========================================================
     # DESTINATION
@@ -1946,11 +1981,14 @@ def generate_routes(
         destination[0],
         destination[1]
     )
-    print(
-        "Destination road snap:",
-        destination,
-        f"(geocoded point is {destination_snap_gap:.3f} km away)"
-    )
+    if "graphhopper.com" in GRAPHOPPER_URL.lower():
+        print("Destination coordinate passed to hosted GraphHopper for internal road snapping:", destination)
+    else:
+        print(
+            "Destination road snap:",
+            destination,
+            f"(geocoded point is {destination_snap_gap:.3f} km away)"
+        )
 
     print(
         "\nSource coordinates:",
