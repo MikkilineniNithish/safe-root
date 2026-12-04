@@ -53,6 +53,7 @@ Reported evaluation metrics:
 The study focuses on route-level safety assessment in Andhra Pradesh and discusses limitations associated with labelled safety scores and partially estimated inputs.
 
 ## Research Publication
+[Read the Research Paper](SafeRoute_Research_Paper_ICECMSN_2026.pdf)
 **Crime Event-Responsive Navigation with Adaptive Road Safety Scoring Using Hybrid Deep Learning and Graph Intelligence**
 
 Presented at the 6th International Conference on Evolutionary Computing and Mobile Sustainable Networks (ICECMSN 2026).
