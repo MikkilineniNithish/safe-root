@@ -8,6 +8,16 @@ The system evaluates alternative routes using multiple safety indicators, includ
 It combines graph-based routing and hybrid deep learning to generate adaptive road safety scores and rank alternative routes.
 
 ## Key Features
+## Application Screenshots
+
+### AI Safety Prediction
+![AI Safety Prediction](screenshots/safety-prediction.png)
+
+### Weather and Crime Analysis
+![Weather and Crime Analysis](screenshots/weather-crime-analysis.png)
+
+### Alternative Route Options
+![Route Options](screenshots/route-options.png)
 - Alternative route generation using GraphHopper.
 - AI-based road safety scoring.
 - Crime, traffic, weather, lighting, and emergency accessibility analysis.
